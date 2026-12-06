@@ -203,7 +203,7 @@ async function runPipeline(session, message) {
       session,
       label: 'setup',
       cwd: dir,
-      prompt: `You're preparing this repo's workspace for a change. ${context}\n\nInstall any new dependencies you can already tell are needed and make sure docker-compose config stays consistent. Do NOT implement the feature itself yet — that's handled by other agents next.`,
+      prompt: `You're preparing this repo's workspace for a change. ${context}\n\nInstall any new dependencies you can already tell are needed and make sure docker-compose config stays consistent. If the request changes files outside backend/ and ui/ (README.md, docker-compose.yml, root config), make those changes now — no other agent can touch them. Do NOT implement anything under backend/ or ui/ — other agents handle those next.`,
     });
     if (!setup.success) {
       sessions.emit(session, 'log', { level: 'warn', text: '[setup] agent reported an issue, continuing anyway' });
