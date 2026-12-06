@@ -155,6 +155,7 @@ module.exports = {
   createSession,
   getSession,
   listSessions,
+  deleteSession,
   serializeSession,
   emit,
   addMessage,
