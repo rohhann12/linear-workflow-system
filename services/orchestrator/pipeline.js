@@ -9,6 +9,11 @@ const REPO_SSH = process.env.GITHUB_REPO_SSH || 'git@github.com:rohhann12/subsea
 const REPO_SLUG = process.env.GITHUB_REPO || 'rohhann12/subsearch';
 const WORKSPACE_ROOT = path.resolve(__dirname, process.env.WORKSPACE_DIR || '../../../workspace');
 const APP_URL = process.env.APP_URL || 'http://localhost:3000';
+
+// Backend and frontend agents run on every task. Without this, a README-only
+// request still comes back with backend edits or a freshly scaffolded ui/ app.
+const LEAVE_UNTOUCHED =
+  "If this request doesn't need any change in this directory, make no changes and reply that nothing was needed here.";
 const AUTH_FAILURE = /not logged in/i;
 
 const BASE_DIR = path.join(WORKSPACE_ROOT, '_base', 'subsearch');
@@ -224,15 +229,15 @@ async function runPipeline(session, message) {
         session,
         label: 'backend',
         cwd: backendDir,
-        prompt: `Implement the backend (Express/TypeScript) changes. ${context}\n\nOnly touch files under this backend/ directory.`,
+        prompt: `Implement the backend (Express/TypeScript) changes. ${context}\n\nOnly touch files under this backend/ directory. ${LEAVE_UNTOUCHED}`,
       }),
       runClaudeAgent({
         session,
         label: 'frontend',
         cwd: frontendDir,
         prompt: frontendIsNew
-          ? `This ui/ directory is empty — the frontend doesn't exist yet even though docker-compose.yml expects to build it (Next.js app, port 3000, calls NEXT_PUBLIC_API_URL for the backend). Scaffold a minimal Next.js app here (with a Dockerfile matching how backend/Dockerfile is structured) AND implement the following. ${context}\n\nOnly touch files under this ui/ directory.`
-          : `Implement the frontend (Next.js) changes. ${context}\n\nOnly touch files under this ui/ directory.`,
+          ? `This ui/ directory is empty — the frontend doesn't exist yet even though docker-compose.yml expects to build it (Next.js app, port 3000, calls NEXT_PUBLIC_API_URL for the backend). ${context}\n\nOnly if this request needs a UI: scaffold a minimal Next.js app here (with a Dockerfile matching how backend/Dockerfile is structured) and implement it. Only touch files under this ui/ directory. ${LEAVE_UNTOUCHED}`
+          : `Implement the frontend (Next.js) changes. ${context}\n\nOnly touch files under this ui/ directory. ${LEAVE_UNTOUCHED}`,
       }),
     ]);
 
